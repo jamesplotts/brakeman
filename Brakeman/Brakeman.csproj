@@ -18,6 +18,11 @@
     <GameAssembly Include="netstandard" />
   </ItemGroup>
 
+  <!-- The brakeman's voice lines ship in a Voice folder beside the DLL. -->
+  <ItemGroup>
+    <PackExtra Include="Voice/*.wav" TargetPath="Voice/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>

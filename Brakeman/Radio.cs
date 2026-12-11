@@ -3,8 +3,9 @@ using UnityEngine;
 
 namespace Brakeman
 {
-    // The brakeman's radio: a small panel with the latest call ("3 cars", "Half a car",
-    // "That'll do") and a gauge of car lengths left, plus a squelch burst on each new call.
+    // The brakeman's radio. He talks you in with recorded lines ("5 cars", "half a car",
+    // "that'll do"). The old on-screen panel is still there for ShowPanel, or if the Voice
+    // folder is missing, in which case a squelch burst marks each call instead.
     internal sealed class Radio : MonoBehaviour
     {
         internal Spotter Spotter;
@@ -22,11 +23,18 @@ namespace Brakeman
         private float _thatllDoUntil;
         private int _seenCoupled;
         private bool _warnedFast;
+        private float _nextSlowCall;
+        private string _pending;                // a count call waiting for the radio to be free
+        private int _pendingBucket;
         private AudioSource _audio;
         private AudioClip _squelch, _key;
+        private Voice _voice;
         private readonly List<Texture2D> _textures = new List<Texture2D>();
         private GUIStyle _title, _big, _small, _warn, _hint;
         private Texture2D _bg, _cellOff, _cellGreen, _cellAmber, _cellRed, _edge;
+
+        private bool Talking => _voice != null && _voice.Count > 0;
+        private bool PanelWanted => Settings.Current.ShowPanel || !Talking;
 
         private void Awake()
         {
@@ -35,6 +43,7 @@ namespace Brakeman
             _audio.spatialBlend = 0f;
             _squelch = Squelch.MakeBurst();
             _key = Squelch.MakeKeyUp();
+            _voice = Voice.Load(Settings.ModDirectory);
         }
 
         private void OnDestroy()
@@ -44,6 +53,7 @@ namespace Brakeman
                     Destroy(t);
             if (_squelch != null) Destroy(_squelch);
             if (_key != null) Destroy(_key);
+            _voice?.Destroy();
         }
 
         private void Update()
@@ -56,16 +66,20 @@ namespace Brakeman
             if (Spotter.CoupledEvents != _seenCoupled)
             {
                 _seenCoupled = Spotter.CoupledEvents;
-                Say("That'll do.", "Coupled to " + (Spotter.LastCoupledTo ?? "the car"), sound: true);
+                Say("That'll do.", "Coupled to " + (Spotter.LastCoupledTo ?? "the car"), "done", urgent: true);
                 _thatllDoUntil = Time.unscaledTime + 3.5f;
                 _lastBucket = int.MaxValue;
+                _pending = null;
                 return;
             }
 
             if (!s.Active || !s.Moving)
             {
                 if (!s.Active)
+                {
                     _lastBucket = int.MaxValue;
+                    _pending = null;
+                }
                 return;
             }
 
@@ -73,6 +87,7 @@ namespace Brakeman
             int bucket = Bucket(cars);
             if (bucket < _lastBucket)
             {
+                bool first = _lastBucket == int.MaxValue;
                 string call = bucket switch
                 {
                     -1 => s.IsEndOfTrack ? "Easy... end of track!" : "Easy... easy...",
@@ -80,7 +95,18 @@ namespace Brakeman
                     1 => "One car.",
                     _ => bucket + " cars.",
                 };
-                Say(call, (s.IsEndOfTrack ? "to the end of the track" : "to " + s.TargetName), sound: true);
+                string line = bucket switch
+                {
+                    -1 => s.IsEndOfTrack ? "eot" : "easy",
+                    0 => "half",
+                    _ => "cars" + bucket,
+                };
+                // Shoving at a dead end: say so up front, then count it down as usual.
+                if (first && s.IsEndOfTrack && bucket >= 3 && _voice != null && _voice.Has("eotfar"))
+                    line = "eotfar";
+                string sub = s.IsEndOfTrack ? "to the end of the track" : "to " + s.TargetName;
+                // The last calls matter most and cut in; counts further out wait their turn.
+                Say(call, sub, line, urgent: bucket <= 1, bucket: bucket);
                 _lastBucket = bucket;
             }
             else if (bucket > _lastBucket + 1)
@@ -89,9 +115,25 @@ namespace Brakeman
                 _lastBucket = bucket;
             }
 
+            // A count that had to wait: play it once the radio is free, if it's still news.
+            if (_pending != null && !_audio.isPlaying)
+            {
+                if (_pendingBucket == _lastBucket)
+                    Play(_voice.Pick(_pending), interrupt: false);
+                _pending = null;
+            }
+
             bool tooFast = TooFast(cars, s.SpeedMph);
             if (tooFast && !_warnedFast && set.Sound)
-                Play(_key);
+            {
+                if (Talking && _voice.Has("slow") && Time.unscaledTime >= _nextSlowCall)
+                {
+                    Play(_voice.Pick("slow"), interrupt: true);
+                    _nextSlowCall = Time.unscaledTime + 6f;
+                }
+                else if (!Talking)
+                    Play(_key, interrupt: false);
+            }
             _warnedFast = tooFast;
         }
 
@@ -111,20 +153,51 @@ namespace Brakeman
         // A sensible coupling speed is walking pace; allow more the further off we are.
         private static bool TooFast(float cars, float mph) => mph > 3.5f + cars * 1.6f;
 
-        private void Say(string call, string sub, bool sound)
+        private void Say(string call, string sub, string line, bool urgent, int bucket = 0)
         {
             _call = call;
             _sub = sub;
             _callTime = Time.unscaledTime;
-            if (sound && Settings.Current.Sound)
-                Play(_squelch);
+            if (!Settings.Current.Sound)
+                return;
+            AudioClip clip = Talking ? _voice.Pick(line) : null;
+            if (clip == null)
+            {
+                Play(_squelch, interrupt: false);
+                return;
+            }
+            if (urgent || !_audio.isPlaying)
+            {
+                _pending = null;
+                Play(clip, interrupt: true);
+            }
+            else
+            {
+                _pending = line;
+                _pendingBucket = bucket;
+            }
         }
 
-        private void Play(AudioClip clip)
+        private void Play(AudioClip clip, bool interrupt)
         {
             if (clip == null || _audio == null)
                 return;
-            _audio.PlayOneShot(clip, Mathf.Clamp01(Settings.Current.Volume));
+            float vol = Mathf.Clamp01(Settings.Current.Volume);
+            if (interrupt)
+            {
+                _audio.Stop();
+                _audio.clip = clip;
+                _audio.volume = vol;
+                _audio.Play();
+            }
+            else if (!_audio.isPlaying && Talking)
+            {
+                _audio.clip = clip;
+                _audio.volume = vol;
+                _audio.Play();
+            }
+            else
+                _audio.PlayOneShot(clip, vol);
         }
 
         private void OnGUI()
@@ -134,12 +207,13 @@ namespace Brakeman
             {
                 Settings.Current.Enabled = !Settings.Current.Enabled;
                 Settings.Save();
-                Say(Settings.Current.Enabled ? "Brakeman on the radio." : "Brakeman off the radio.", "Ctrl+Shift+B", sound: true);
+                bool on = Settings.Current.Enabled;
+                Say(on ? "Brakeman on the radio." : "Brakeman off the radio.", "Ctrl+Shift+B", on ? "on" : "off", urgent: true);
                 _thatllDoUntil = Time.unscaledTime + 2.5f;
                 e.Use();
             }
 
-            if (Spotter == null)
+            if (Spotter == null || !PanelWanted)
                 return;
             Sighting s = Spotter.Current;
             bool showThatllDo = Time.unscaledTime < _thatllDoUntil;

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Brakeman
 {
-    // Radio sounds made in code, so the mod ships no audio files.
+    // Radio sounds made in code: the fallback when the Voice folder is missing.
     internal static class Squelch
     {
         private const int Rate = 44100;
@@ -48,10 +48,10 @@ namespace Brakeman
         }
 
         // Filled through the reader callback (SetData's overloads trip up the net472 compiler).
-        private static AudioClip Clip(string name, float[] samples)
+        internal static AudioClip Clip(string name, float[] samples, int rate = Rate)
         {
             int pos = 0;
-            return AudioClip.Create(name, samples.Length, 1, Rate, false, buffer =>
+            return AudioClip.Create(name, samples.Length, 1, rate, false, buffer =>
             {
                 for (int i = 0; i < buffer.Length; i++)
                     buffer[i] = pos < samples.Length ? samples[pos++] : 0f;

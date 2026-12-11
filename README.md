@@ -2,15 +2,15 @@
 
 A Railroader 0.6 mod that puts a brakeman on the radio while you switch.
 
-When the engine you've selected is shoving (or pulling) toward a car, or toward the end of the track, a small radio panel counts down the car lengths the way a brakeman would:
+When the engine you've selected is shoving (or pulling) toward a car, or toward the end of the track, the brakeman talks you in over the radio, counting down the car lengths:
 
-> **10 cars... 5 cars... 3 cars... 2... one car... half a car... easy... easy... That'll do.**
+> **"Ten cars... five cars to go... three cars... two... one car... half a car... easy, easy... That'll do, you got a joint."**
 
-- A **squelch** crackles with each new call.
-- A **gauge** shows the car lengths left, turning amber and then red as you close in, with the exact distance and your speed.
-- **SLOW DOWN** and a double beep if you're coming in too hot for the distance left.
-- **That'll do** when the coupler makes, with the car you just coupled to.
-- It also calls the **end of the track**, so you don't shove cars off the end of a spur.
+- It's all **voice**, with radio crackle and a squelch tail. There's nothing on screen. Most calls have a couple of wordings so it doesn't sound canned.
+- **"Slow it down!"** if you're coming in too hot for the distance left.
+- **"That'll do"** when the coupler makes.
+- It calls the **end of the track** too ("That's the end of the track up ahead", then "Easy! End of track!"), so you don't shove cars off the end of a spur.
+- Want to see the numbers as well? Set `ShowPanel` to `true` for the on-screen panel: the call, a car-length gauge, the distance and your speed.
 
 It looks out of whichever end of the cut is leading, follows the switches as they're set, and ignores cars on other tracks. It only reads the game; it never touches your train.
 
@@ -26,16 +26,21 @@ It looks out of whichever end of the cut is leading, follows the switches as the
 
 | Setting | Default | |
 |---|---|---|
-| `Sound` | `true` | squelch and warning beeps |
-| `Volume` | `0.35` | 0 to 1 |
+| `Sound` | `true` | the brakeman's voice |
+| `Volume` | `0.8` | 0 to 1 |
+| `ShowPanel` | `false` | also show the on-screen panel |
 | `CarLengthFeet` | `50` | how long a "car" is in the calls |
 | `MaxCars` | `10` | start calling at this many car lengths |
-| `Metric` | `false` | metres instead of feet |
+| `Metric` | `false` | metres instead of feet (panel) |
 | `ShowAtTop` | `true` | `false` puts the panel near the bottom of the screen |
 
 ## Building
 
 Copy `Paths.user.example` to `Paths.user`, set `GameDir`, then `dotnet build Brakeman/Brakeman.csproj` (Debug deploys to `Documents/Railroader/ModDev/Brakeman`; `-c Release` makes `bin/Brakeman_<version>.zip`).
+
+## The voice
+
+The lines in `Brakeman/Voice/` were made with the [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) text-to-speech model (voice `am_michael`) and run through `sox` to sound like a handheld radio. `tools/voice/` has the script, the line list and the radio filter. To change a voice or a line, edit `lines.txt` and run `make.sh`. You can also drop your own 16-bit PCM WAVs into `Voice/`, named `<call>_<anything>.wav`.
 
 ## License
 

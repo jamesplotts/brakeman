@@ -28,6 +28,7 @@
   <!-- Debug: copy the mod into the game's ModDev folder. -->
   <Target Name="DeployModDev" AfterTargets="RenderManifest" Condition="'$(Configuration)' == 'Debug' AND '$(ModDevDir)' != '' AND '$(Deploy)' != 'false'">
     <Copy SourceFiles="@(PackFile)" DestinationFolder="$(ModDevDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PackExtra)" DestinationFiles="@(PackExtra->'$(ModDevDir)/%(TargetPath)')" SkipUnchangedFiles="true" />
     <Message Importance="high" Text="$(AssemblyName) deployed to $(ModDevDir)" />
   </Target>
 
@@ -39,6 +40,7 @@
     </PropertyGroup>
     <RemoveDir Directories="$(PackRoot)stage" />
     <Copy SourceFiles="@(PackFile)" DestinationFolder="$(PackDir)" />
+    <Copy SourceFiles="@(PackExtra)" DestinationFiles="@(PackExtra->'$(PackDir)%(TargetPath)')" />
     <Delete Files="$(PackRoot)$(AssemblyName)_$(Version).zip" />
     <ZipDirectory SourceDirectory="$(PackRoot)stage" DestinationFile="$(PackRoot)$(AssemblyName)_$(Version).zip" />
     <Message Importance="high" Text="$(AssemblyName) release: $(PackRoot)$(AssemblyName)_$(Version).zip" />

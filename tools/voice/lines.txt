@@ -1,0 +1,30 @@
+cars10_a|Ten cars.
+cars10_b|About ten cars.
+cars8_a|Eight cars.
+cars8_b|Eight cars to go.
+cars6_a|Six cars.
+cars6_b|Six.
+cars5_a|Five cars.
+cars5_b|Five cars to go.
+cars4_a|Four cars.
+cars4_b|Four.
+cars3_a|Three cars.
+cars3_b|Three cars to go.
+cars2_a|Two cars.
+cars2_b|Two.
+cars1_a|One car.
+cars1_b|One car to go.
+half_a|Half a car.
+half_b|Half a car, take it easy.
+easy_a|Easy... easy...
+easy_b|Easy, easy now.
+eot_a|Easy! End of track!
+eot_b|Whoa, that's the end of the track!
+eotfar_a|That's the end of the track up ahead.
+done_a|That'll do.
+done_b|That'll do, you got a joint.
+done_c|Good joint. That'll do.
+slow_a|Slow it down!
+slow_b|Whoa, too fast, slow down!
+on_a|Brakeman here, I'll talk you in.
+off_a|Brakeman out.

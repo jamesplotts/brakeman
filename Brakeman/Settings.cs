@@ -9,7 +9,8 @@ namespace Brakeman
     {
         public bool Enabled = true;
         public bool Sound = true;
-        public float Volume = 0.35f;
+        public float Volume = 0.8f;
+        public bool ShowPanel = false;      // the old on-screen panel, as well as the voice
         public float CarLengthFeet = 50f;   // what one "car" means in a call
         public int MaxCars = 10;            // start calling at this many car lengths
         public bool Metric = false;         // show metres instead of feet beside the call
@@ -19,9 +20,11 @@ namespace Brakeman
 
         internal static Settings Current = new Settings();
         private static string _path;
+        internal static string ModDirectory;
 
         internal static void Load(string modDirectory)
         {
+            ModDirectory = modDirectory;
             try
             {
                 _path = Path.Combine(modDirectory ?? "", "Brakeman.json");
