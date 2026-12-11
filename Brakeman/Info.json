@@ -1,0 +1,12 @@
+{
+  "identifier": "jamesplotts/brakeman",
+  "version": "__VERSION__",
+  "name": "Brakeman",
+  "author": "jamesplotts",
+  "url": "https://github.com/jamesplotts/brakeman",
+  "description": "A brakeman on the radio: when you shove toward cars or the end of the track, he counts down the car lengths (\"5 cars... 3 cars... half a car... that'll do\"), with a gauge, distance and a warning when you're coming in too fast.",
+  "assemblies": ["Brakeman.dll"],
+  "dependencies": {
+    "required": ["rr/game >=0.6.0"]
+  }
+}
