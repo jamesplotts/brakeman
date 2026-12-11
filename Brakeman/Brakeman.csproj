@@ -16,6 +16,7 @@
     <GameAssembly Include="UnityEngine.InputLegacyModule" />
     <GameAssembly Include="Newtonsoft.Json" />
     <GameAssembly Include="netstandard" />
+    <GameAssembly Include="KeyValue.Runtime" />
   </ItemGroup>
 
   <!-- The brakeman's voice lines ship in a Voice folder beside the DLL. -->

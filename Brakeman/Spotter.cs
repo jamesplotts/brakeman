@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Game.Messages;
 using Model;
+using Model.AI;
 using Track;
 using UnityEngine;
 
@@ -58,6 +60,24 @@ namespace Brakeman
             }
         }
 
+        // Only talk when a coupling is the point: you're running the engine yourself, the AI
+        // engineer is in yard mode, or it's heading for a waypoint set to couple to a car.
+        // Road mode and plain waypoint moves stop short of other cars on their own.
+        private static bool WorthCalling(BaseLocomotive loco)
+        {
+            Orders orders = new AutoEngineerPersistence(loco.KeyValueObject).Orders;
+            switch (orders.Mode)
+            {
+                case AutoEngineerMode.Off:
+                case AutoEngineerMode.Yard:
+                    return true;
+                case AutoEngineerMode.Waypoint:
+                    return orders.Waypoint.HasValue && !string.IsNullOrEmpty(orders.Waypoint.Value.CoupleToCarId);
+                default:
+                    return false;
+            }
+        }
+
         private void Scan()
         {
             TrainController tc = TrainController.Shared;
@@ -87,6 +107,13 @@ namespace Brakeman
             }
             _locoId = loco.id;
             _cutCount = _cut.Count;
+
+            if (!WorthCalling(loco))
+            {
+                Current = default;
+                _wasClose = false;
+                return;
+            }
 
             float speed = Mathf.Abs(loco.velocity);
             bool moving = speed > MovingMps;
