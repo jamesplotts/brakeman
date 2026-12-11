@@ -12,7 +12,7 @@ When the engine you've selected is shoving (or pulling) toward a car, or toward 
 - It calls the **end of the track** too ("That's the end of the track up ahead", then "Easy! End of track!"), so you don't shove cars off the end of a spur.
 - Want to see the numbers as well? Set `ShowPanel` to `true` for the on-screen panel: the call, a car-length gauge, the distance and your speed.
 
-He only talks when a coupling is the point: when you're running the engine yourself, when the AI engineer is in yard mode, or when it's heading for a waypoint set to couple to a car. Road mode and ordinary waypoint moves stop short of other cars on their own, so he keeps quiet for those.
+By default he only talks when a coupling is the point: when you're running the engine yourself, when the AI engineer is in yard mode, or when it's heading for a waypoint set to couple to a car. Road mode and ordinary waypoint moves stop short of other cars on their own, so he keeps quiet for those. You can change that in the settings.
 
 It looks out of whichever end of the cut is leading, follows the switches as they're set, and ignores cars on other tracks. It only reads the game; it never touches your train.
 
@@ -24,21 +24,23 @@ It looks out of whichever end of the cut is leading, follows the switches as the
 
 ## Settings
 
-**Ctrl+Shift+B** turns the brakeman on and off. More settings are in `Brakeman.json` in the mod folder (written the first time the game runs):
+Open **Company > Settings > Features** and scroll to the **Brakeman** section at the bottom. Everything saves as you change it:
 
-| Setting | Default | |
-|---|---|---|
-| `Sound` | `true` | the brakeman's voice |
-| `Volume` | `0.8` | 0 to 1 |
-| `ShowPanel` | `false` | also show the on-screen panel |
-| `CarLengthFeet` | `50` | how long a "car" is in the calls |
-| `MaxCars` | `10` | start calling at this many car lengths |
-| `Metric` | `false` | metres instead of feet (panel) |
-| `ShowAtTop` | `true` | `false` puts the panel near the bottom of the screen |
+- **Brakeman on the radio** (also **Ctrl+Shift+B**), **Voice**, **Volume**, and a **Radio check** button to hear him.
+- **Talk when…** separate switches for each way the engine can be driven:
 
-## Building
+  | | Default |
+  |---|---|
+  | You're driving | on |
+  | AI engineer: yard mode | on |
+  | AI engineer: coupling waypoint | on |
+  | AI engineer: other waypoints | off |
+  | AI engineer: road mode | off |
 
-Copy `Paths.user.example` to `Paths.user`, set `GameDir`, then `dotnet build Brakeman/Brakeman.csproj` (Debug deploys to `Documents/Railroader/ModDev/Brakeman`; `-c Release` makes `bin/Brakeman_<version>.zip`).
+- **Car length** (what one "car" means in the count, 30–90 ft) and **Start calling at** (3–10 cars).
+- **On-screen panel**: show it or not, at the top or bottom of the screen, in feet or metres.
+
+The same settings are in `Brakeman.json` in the mod folder if you'd rather edit the file.
 
 ## The voice
 

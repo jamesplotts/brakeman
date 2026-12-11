@@ -60,19 +60,24 @@ namespace Brakeman
             }
         }
 
-        // Only talk when a coupling is the point: you're running the engine yourself, the AI
-        // engineer is in yard mode, or it's heading for a waypoint set to couple to a car.
-        // Road mode and plain waypoint moves stop short of other cars on their own.
+        // Whether to talk for how this engine is being driven (see the Call* settings). By default
+        // only when a coupling is the point: you're driving, the AI engineer is in yard mode, or
+        // it's heading for a waypoint set to couple to a car.
         private static bool WorthCalling(BaseLocomotive loco)
         {
+            Settings set = Settings.Current;
             Orders orders = new AutoEngineerPersistence(loco.KeyValueObject).Orders;
             switch (orders.Mode)
             {
                 case AutoEngineerMode.Off:
+                    return set.CallManual;
                 case AutoEngineerMode.Yard:
-                    return true;
+                    return set.CallYard;
                 case AutoEngineerMode.Waypoint:
-                    return orders.Waypoint.HasValue && !string.IsNullOrEmpty(orders.Waypoint.Value.CoupleToCarId);
+                    bool couple = orders.Waypoint.HasValue && !string.IsNullOrEmpty(orders.Waypoint.Value.CoupleToCarId);
+                    return couple ? set.CallWaypointCouple : set.CallWaypoint;
+                case AutoEngineerMode.Road:
+                    return set.CallRoad;
                 default:
                     return false;
             }

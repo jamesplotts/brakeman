@@ -2,6 +2,8 @@
   <PropertyGroup>
     <AssemblyName>Brakeman</AssemblyName>
     <RootNamespace>Brakeman</RootNamespace>
+    <!-- The game's 0Harmony.dll is built for 4.8. -->
+    <TargetFramework>net48</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,6 +19,10 @@
     <GameAssembly Include="Newtonsoft.Json" />
     <GameAssembly Include="netstandard" />
     <GameAssembly Include="KeyValue.Runtime" />
+    <GameAssembly Include="0Harmony" />
+    <GameAssembly Include="Unity.TextMeshPro" />
+    <GameAssembly Include="UnityEngine.UI" />
+    <GameAssembly Include="UnityEngine.UIModule" />
   </ItemGroup>
 
   <!-- The brakeman's voice lines ship in a Voice folder beside the DLL. -->

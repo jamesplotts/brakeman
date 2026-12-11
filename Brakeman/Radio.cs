@@ -9,6 +9,7 @@ namespace Brakeman
     internal sealed class Radio : MonoBehaviour
     {
         internal Spotter Spotter;
+        internal static Radio Shared;
 
         private const float RefHeight = 1080f;
         private const float W = 460f, H = 132f;
@@ -44,6 +45,14 @@ namespace Brakeman
             _squelch = Squelch.MakeBurst();
             _key = Squelch.MakeKeyUp();
             _voice = Voice.Load(Settings.ModDirectory);
+            Shared = this;
+        }
+
+        // The settings page's "Radio check" button.
+        internal void RadioCheck()
+        {
+            Say("Radio check.", "Brakeman", "on", urgent: true);
+            _thatllDoUntil = Time.unscaledTime + 2.5f;
         }
 
         private void OnDestroy()
@@ -54,6 +63,8 @@ namespace Brakeman
             if (_squelch != null) Destroy(_squelch);
             if (_key != null) Destroy(_key);
             _voice?.Destroy();
+            if (Shared == this)
+                Shared = null;
         }
 
         private void Update()

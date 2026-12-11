@@ -16,6 +16,13 @@ namespace Brakeman
         public bool Metric = false;         // show metres instead of feet beside the call
         public bool ShowAtTop = true;       // false = above the bottom of the screen
 
+        // When he talks, by who's driving the selected engine.
+        public bool CallManual = true;           // you're driving
+        public bool CallYard = true;             // AI engineer, yard mode
+        public bool CallWaypointCouple = true;   // AI engineer, waypoint set to couple to a car
+        public bool CallWaypoint = false;        // AI engineer, any other waypoint
+        public bool CallRoad = false;            // AI engineer, road mode
+
         [JsonIgnore] public float CarLengthMetres => Math.Max(5f, CarLengthFeet) * 0.3048f;
 
         internal static Settings Current = new Settings();
