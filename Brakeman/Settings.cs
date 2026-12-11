@@ -9,7 +9,7 @@ namespace Brakeman
     {
         public bool Enabled = true;
         public bool Sound = true;
-        public float Volume = 0.8f;
+        public float Volume = 1f;           // 0..2 like the game's own sliders; 1 = normal
         public bool ShowPanel = false;      // the old on-screen panel, as well as the voice
         public float CarLengthFeet = 50f;   // what one "car" means in a call
         public int MaxCars = 10;            // start calling at this many car lengths

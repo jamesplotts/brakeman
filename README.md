@@ -24,9 +24,9 @@ It looks out of whichever end of the cut is leading, follows the switches as the
 
 ## Settings
 
-Open **Company > Settings > Features** and scroll to the **Brakeman** section at the bottom. Everything saves as you change it:
+Open **Company > Settings** and pick **Brakeman** (under **Mods** in the list on the left). Everything saves as you change it:
 
-- **Brakeman on the radio** (also **Ctrl+Shift+B**), **Voice**, **Volume**, and a **Radio check** button to hear him.
+- **Brakeman on the radio** (also **Ctrl+Shift+B**), **Voice**, and a **Radio check** button to hear him.
 - **Talk when…** separate switches for each way the engine can be driven:
 
   | | Default |
@@ -39,6 +39,8 @@ Open **Company > Settings > Features** and scroll to the **Brakeman** section at
 
 - **Car length** (what one "car" means in the count, 30–90 ft) and **Start calling at** (3–10 cars).
 - **On-screen panel**: show it or not, at the top or bottom of the screen, in feet or metres.
+
+His **volume** is with the game's own, under **Preferences > Sound > Brakeman** (100 is normal, like the others). It also follows the game's Main volume.
 
 The same settings are in `Brakeman.json` in the mod folder if you'd rather edit the file.
 

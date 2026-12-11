@@ -193,7 +193,10 @@ namespace Brakeman
         {
             if (clip == null || _audio == null)
                 return;
-            float vol = Mathf.Clamp01(Settings.Current.Volume);
+            // Our AudioSource isn't on the game's mixer, so follow its Main volume by hand.
+            // 1 on our slider (and the game's default Main) is a comfortable radio level.
+            float main = Game.Preferences.SoundVolumeMain / 0.8f;
+            float vol = Mathf.Clamp01(0.7f * Mathf.Max(0f, Settings.Current.Volume) * main);
             if (interrupt)
             {
                 _audio.Stop();
