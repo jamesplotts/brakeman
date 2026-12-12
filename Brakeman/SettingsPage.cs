@@ -22,16 +22,21 @@ namespace Brakeman
     {
         internal const string ItemId = "brakeman";
         private static object _page;   // our SettingsPanelBuilder.Page
+        private static MethodInfo _next;   // the call we replaced
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             bool done = false;
             foreach (CodeInstruction ins in instructions)
             {
+                // The game's AddListDetail call, or another mod's hook that replaced it (Cruisin' does the
+                // same): we wrap whichever is there and pass everything on to it.
                 if (!done && (ins.opcode == OpCodes.Call || ins.opcode == OpCodes.Callvirt) && ins.operand is MethodInfo m
-                    && m.Name == nameof(UIPanelBuilder.AddListDetail) && m.DeclaringType == typeof(UIPanelBuilder) && m.IsGenericMethod)
+                    && m.IsGenericMethod && m.Name.StartsWith(nameof(UIPanelBuilder.AddListDetail), StringComparison.Ordinal)
+                    && (m.DeclaringType == typeof(UIPanelBuilder) || m.IsStatic))
                 {
                     Type pageType = m.GetGenericArguments()[0];
+                    _next = m.GetGenericMethodDefinition();
                     ins.opcode = OpCodes.Call;
                     ins.operand = AccessTools.Method(typeof(SettingsPage), nameof(AddListDetailHook)).MakeGenericMethod(pageType);
                     done = true;
@@ -79,7 +84,12 @@ namespace Brakeman
                 else
                     builderClosure(b, page);
             };
-            return builder.AddListDetail(items, selectedItem, closure, listWidth, listFooter);
+            if (_next == null || (_next.DeclaringType == typeof(UIPanelBuilder) && !_next.IsStatic))
+                return builder.AddListDetail(items, selectedItem, closure, listWidth, listFooter);
+            object[] args = { builder, items, selectedItem, closure, listWidth, listFooter };
+            var result = (RectTransform)_next.MakeGenericMethod(typeof(T)).Invoke(null, args);
+            builder = (UIPanelBuilder)args[0];
+            return result;
         }
 
         private static Settings S => Settings.Current;

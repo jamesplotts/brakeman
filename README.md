@@ -55,3 +55,9 @@ The lines in `Brakeman/Voice/` were made with the [Kokoro](https://github.com/th
 ## License
 
 MIT
+
+## Changelog
+
+### 0.2.1
+
+- The Brakeman page in Company > Settings now sits alongside other mods' pages there (such as Cruisin'), whichever loads first.
