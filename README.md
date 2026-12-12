@@ -1,5 +1,7 @@
 # Brakeman
 
+**Download:** [railroadermods.com/mod/brakeman](https://railroadermods.com/mod/brakeman) (virus-scanned releases), or install and keep it updated with the [Switchyard mod manager](https://github.com/jamesplotts/switchyard).
+
 A Railroader 0.6 mod that puts a brakeman on the radio while you switch.
 
 When the engine you've selected is shoving (or pulling) toward a car, or toward the end of the track, the brakeman talks you in over the radio, counting down the car lengths:
@@ -10,7 +12,7 @@ When the engine you've selected is shoving (or pulling) toward a car, or toward 
 - **"Slow it down!"** if you're coming in too hot for the distance left.
 - **"That'll do"** when the coupler makes.
 - It calls the **end of the track** too ("That's the end of the track up ahead", then "Easy! End of track!"), so you don't shove cars off the end of a spur.
-- Want to see the numbers as well? Set `ShowPanel` to `true` for the on-screen panel: the call, a car-length gauge, the distance and your speed.
+- Want to see the numbers as well? Turn on the **on-screen panel** in the settings: the call, a car-length gauge, the distance and your speed.
 
 By default he only talks when a coupling is the point: when you're running the engine yourself, when the AI engineer is in yard mode, or when it's heading for a waypoint set to couple to a car. Road mode and ordinary waypoint moves stop short of other cars on their own, so he keeps quiet for those. You can change that in the settings.
 
@@ -25,6 +27,8 @@ It looks out of whichever end of the cut is leading, follows the switches as the
 ## Settings
 
 Open **Company > Settings** and pick **Brakeman** (under **Mods** in the list on the left). Everything saves as you change it:
+
+![The Brakeman settings page in Company > Settings](docs/settings.png)
 
 - **Brakeman on the radio** (also **Ctrl+Shift+B**), **Voice**, and a **Radio check** button to hear him.
 - **Talk when…** separate switches for each way the engine can be driven:
