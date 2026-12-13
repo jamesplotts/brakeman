@@ -147,6 +147,8 @@ namespace Brakeman
                 s.AddField("Units", s.AddDropdown(new List<string> { "Feet", "Metres" }, S.Metric ? 1 : 0,
                     i => Set(() => S.Metric = i == 1)));
             });
+
+            b.AddLabel("<size=90%>Find other great mods at RailroaderMods.com</size>");
         }
 
         private static void Set(Action change)

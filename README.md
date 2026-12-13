@@ -58,6 +58,10 @@ MIT
 
 ## Changelog
 
+### 0.2.2
+
+- The settings page now ends with a pointer to RailroaderMods.com for other mods.
+
 ### 0.2.1
 
 - The Brakeman page in Company > Settings now sits alongside other mods' pages there (such as Cruisin'), whichever loads first.
